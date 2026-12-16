@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blind labelling — {{ shoot_id }}</title>
+  <style>
+    /* Deliberately plain and neutral. The one rule from the main app that
+       matters here: nothing tinted or glowing goes over a photograph, because
+       judging a photo against a neon surface is the opposite of the point.
+       And no score, badge or hint anywhere - this view is blind by design. */
+    :root { --blue: #29abe2; --grey: #c0c0c0; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #000; color: #fff;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 16px; border-bottom: 1px solid #222; flex: 0 0 auto;
+    }
+    header .shoot { color: var(--blue); font-weight: bold; }
+    header .progress { color: var(--grey); }
+    .stage {
+      flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
+      background: #0a0a0a; overflow: hidden; min-height: 0;
+    }
+    .stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .stage .empty { color: var(--grey); text-align: center; }
+    .controls {
+      display: flex; gap: 12px; justify-content: center; align-items: center;
+      padding: 14px; border-top: 1px solid #222; flex: 0 0 auto;
+    }
+    button {
+      font-family: inherit; font-size: 15px; font-weight: bold;
+      padding: 12px 26px; border: 2px solid #fff; background: #000; color: #fff;
+      cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+    }
+    button:hover { background: #fff; color: #000; }
+    button.keep { border-color: var(--blue); color: var(--blue); }
+    button.keep:hover { background: var(--blue); color: #000; }
+    button.cull { border-color: var(--grey); color: var(--grey); }
+    button.cull:hover { background: var(--grey); color: #000; }
+    button:disabled { opacity: 0.35; cursor: default; }
+    button:disabled:hover { background: #000; color: inherit; }
+    .nav { color: var(--grey); font-size: 13px; }
+    .index { min-width: 120px; text-align: center; color: var(--grey); }
+    .done { color: var(--blue); }
+    kbd {
+      border: 1px solid #555; border-bottom-width: 2px; border-radius: 2px;
+      padding: 1px 5px; font-size: 11px; color: var(--grey);
+    }
+    .hint { text-align: center; color: #666; font-size: 12px; padding-bottom: 8px; }
+    .saved { color: var(--blue); font-size: 12px; min-width: 70px; text-align: right; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><span class="shoot">{{ shoot_id }}</span> <span id="meta"></span></div>
+    <div class="progress"><span id="labelled">0</span> labelled / <span id="total">0</span></div>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="empty" id="empty">Loading…</div>
+  </div>
+
+  <div class="hint">
+    <kbd>K</kbd> keep &nbsp; <kbd>X</kbd> cull &nbsp; <kbd>U</kbd> undo &nbsp;
+    <kbd>S</kbd> save &nbsp; <kbd>←</kbd>/<kbd>→</kbd> move without deciding
+  </div>
+
+  <div class="controls">
+    <button class="nav" id="prev" title="Previous (←)">◄</button>
+    <button class="cull" id="cull">Cull &nbsp;<kbd>X</kbd></button>
+    <span class="index" id="index">—</span>
+    <button class="keep" id="keep">Keep &nbsp;<kbd>K</kbd></button>
+    <button class="nav" id="next" title="Next (→)">►</button>
+    <span class="saved" id="saved"></span>
+  </div>
+
+  <script src="/static/label.js"></script>
+</body>
+</html>
