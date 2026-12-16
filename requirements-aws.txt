@@ -1,0 +1,14 @@
+# Optional AWS dependencies. Only needed for PHOTOMATION_STORAGE=s3 (see
+# storage_s3.py) and, from Phase 3 on, the cloud worker.
+#
+# Kept out of requirements.txt because boto3 and botocore are ~80MB and a local
+# run never touches them - a local image has no reason to carry them. The
+# container image installs this on top of requirements.txt so that an image
+# started with PHOTOMATION_STORAGE=s3 actually works; before this file, the
+# Dockerfile's own comment told you to "add boto3 to the image" but nothing did.
+#
+# Install locally with:  .venv/bin/pip install -r requirements-aws.txt
+#
+# Pinned to the same version CI installs for the S3 tests, which use a stub
+# client rather than a real bucket, so no credentials are ever involved.
+boto3==1.40.49

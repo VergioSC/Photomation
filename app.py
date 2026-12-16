@@ -34,6 +34,7 @@ import edit as edit_module
 import lut as lut_module
 import masks as masks_module
 import recipes as recipes_module
+import scoring
 import storage as storage_module
 import storage_s3
 from storage import LocalStorage
@@ -135,17 +136,20 @@ def api_scan():
     def generate():
         yield _sse({"type": "start", "total": len(refs)})
         for index, ref in enumerate(refs, start=1):
-            try:
-                image, label = store.load_image(ref)
-                score = cull.blur_score_of(image)
+            # score_photo is the same measurements this route always computed,
+            # now in one worker-safe call (scoring.py). It returns a load_error
+            # in the record rather than raising, so a bad frame is a "skipped"
+            # event exactly as before. EXIF stays here: it is a property of the
+            # file on disk, not of the pixels score_photo is handed.
+            result = scoring.score_photo(ref.path, name=ref.name)
+            if result.ok:
                 shot = exif_module.read(ref.path)
-                black, blown = cull.exposure_of(image)
                 payload = {
                     "type": "photo",
                     "index": index,
                     "name": ref.name,
-                    "score": round(score, 1),
-                    "decode": label,
+                    "score": round(result.blur, 1),
+                    "decode": result.decode,
                     "size_bytes": ref.size_bytes,
                     # The capture settings explain a lot of low scores, so they
                     # belong next to the verdict rather than hidden away.
@@ -154,16 +158,16 @@ def api_scan():
                     # What the frame looks like, as 64 bits, so the page can
                     # spot the same shot fired ten times. Hex because
                     # JavaScript numbers cannot hold 64 bits of integer.
-                    "signature": f"{cull.signature_of(image):016x}",
-                    "black": round(black, 4),
-                    "blown": round(blown, 4),
+                    "signature": result.signature_hex,
+                    "black": round(result.black, 4),
+                    "blown": round(result.blown, 4),
                 }
-            except cull.LoadError as exc:
+            else:
                 payload = {
                     "type": "skipped",
                     "index": index,
                     "name": ref.name,
-                    "reason": str(exc),
+                    "reason": result.load_error,
                 }
             yield _sse(payload)
         yield _sse({"type": "done"})

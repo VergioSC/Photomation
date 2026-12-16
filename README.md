@@ -648,6 +648,12 @@ which skips the `libGL` system libraries the GUI build needs; that removes the
 build earns nothing. The trade: `cv2.imshow` is not available if you ever want
 it for debugging.
 
+The image also installs `requirements-aws.txt` (boto3), so it can read a shoot
+from S3 out of the box — set `PHOTOMATION_STORAGE=s3` and
+`PHOTOMATION_S3_BUCKET`, with credentials from the usual AWS chain. A local run
+never touches boto3; it rides along only because the deployed image is the one
+that reaches a bucket.
+
 ## Roadmap
 
 - [x] Blur-based culling
@@ -661,4 +667,4 @@ it for debugging.
 - [x] Per-photo edits, EXIF-aware limits
 - [x] Photographer-style presets
 - [ ] Selective local edits (Snapseed-style control points)
-- [ ] Deployment (Dockerfile exists, never built)
+- [x] Deployment (Docker image builds and runs end to end)
