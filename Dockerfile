@@ -15,8 +15,10 @@ FROM python:3.14-slim
 WORKDIR /app
 
 # Dependencies first, so edits to the source don't invalidate the layer cache.
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# requirements-aws.txt carries boto3, which S3 mode needs: without it an image
+# started with PHOTOMATION_STORAGE=s3 would fail on the first bucket call.
+COPY requirements.txt requirements-aws.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-aws.txt
 
 COPY . .
 
@@ -32,8 +34,9 @@ ENV PHOTOMATION_INPUT=/data/input \
 # A published port means other machines can reach this. app.py refuses to
 # start on a non-loopback host without a password, so a deployed run needs:
 #   -e PHOTOMATION_PASSWORD=something
-# To read a shoot from S3 instead of a mounted folder, add boto3 to the image
-# and set PHOTOMATION_STORAGE=s3 and PHOTOMATION_S3_BUCKET.
+# To read a shoot from S3 instead of a mounted folder (boto3 is already in the
+# image via requirements-aws.txt), set PHOTOMATION_STORAGE=s3 and
+# PHOTOMATION_S3_BUCKET. Credentials come from the usual AWS chain, never code.
 
 EXPOSE 5000
 

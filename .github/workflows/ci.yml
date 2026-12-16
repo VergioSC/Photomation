@@ -23,8 +23,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           # Only the S3 tests need this, and they use a stub client rather
-          # than a bucket, so no credentials are involved.
-          pip install boto3==1.40.49
+          # than a bucket, so no credentials are involved. Pinned in
+          # requirements-aws.txt, the same file the image installs.
+          pip install -r requirements-aws.txt
 
       - name: Run the tests
         run: python tests/run_all.py
@@ -35,7 +36,7 @@ jobs:
         env:
           PHOTOMATION_KEEP_BATCH: "1"
         run: |
-          for module in app auto config cull edit exif lut masks recipes storage storage_s3; do
+          for module in app auto config cull edit exif lut masks recipes scoring storage storage_s3; do
             python -c "import $module" || exit 1
           done
 
