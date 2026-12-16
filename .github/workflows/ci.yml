@@ -26,6 +26,10 @@ jobs:
           # than a bucket, so no credentials are involved. Pinned in
           # requirements-aws.txt, the same file the image installs.
           pip install -r requirements-aws.txt
+          # The ML scorer and its tests. The ONNX tests build a tiny synthetic
+          # model (no weights downloaded), so CI exercises the real inference
+          # path on Python 3.14 rather than skipping it.
+          pip install -r requirements-ml.txt
 
       - name: Run the tests
         run: python tests/run_all.py
@@ -37,6 +41,10 @@ jobs:
           PHOTOMATION_KEEP_BATCH: "1"
         run: |
           for module in app auto config cull edit exif lut masks recipes scoring storage storage_s3; do
+            python -c "import $module" || exit 1
+          done
+          # The ML package (needs requirements-ml.txt, installed above).
+          for module in ml.scorer ml.onnx_backend ml.download_models; do
             python -c "import $module" || exit 1
           done
 

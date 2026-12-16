@@ -30,7 +30,11 @@ eval/data/*
 !eval/data/.gitkeep
 !eval/data/*.labels.json
 eval/**/.thumbs/
-models/
+# Model weights: never committed, fetched by ml/download_models.py and
+# checksum-verified. Keep the ml/models/ folder (so the download target
+# exists), not its contents.
+ml/models/*
+!ml/models/.gitkeep
 *.onnx
 *.pt
 *.pth
