@@ -21,8 +21,15 @@ bench/results/*.json
 
 # ML datasets, labels and model weights (Phase 1 and 2): large and, for the
 # photos, private. Only label files and metadata are ever committed.
+#   - eval/photos/ holds the images themselves: never committed.
+#   - eval/data/ holds the ground-truth labels: *.labels.json IS committed
+#     (small, and the thing worth version-controlling); anything else there
+#     (stray images, the tool's thumbnail cache) is not.
 eval/photos/
-eval/data/
+eval/data/*
+!eval/data/.gitkeep
+!eval/data/*.labels.json
+eval/**/.thumbs/
 models/
 *.onnx
 *.pt
