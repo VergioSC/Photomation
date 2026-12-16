@@ -1,0 +1,69 @@
+# Licences
+
+Every library, model, and weight file the project depends on, with its licence.
+Kept current so the FYP report can state the licensing position accurately and
+flag anything that is not freely usable. Academic use is fine for everything
+here; this is a record, not a blocker.
+
+Last reviewed: 2026-12-16 (Phase 0).
+
+## Python libraries (runtime)
+
+Versions are those pinned in `requirements.txt` and `requirements-aws.txt`.
+Licence verified from the installed package metadata and, where metadata was
+blank, from the project's canonical source.
+
+| Library | Version | Licence | Notes |
+|---|---|---|---|
+| opencv-python-headless | 5.0.0.93 | Apache-2.0 | Permissive. Headless build, no libGL. |
+| numpy | 2.5.4 | BSD-3-Clause | Permissive. (PyPI metadata blank; NumPy is BSD-3.) |
+| pillow | 13.0.0 | MIT-CMU (HPND) | Permissive, BSD/MIT-style. |
+| pillow_heif | 1.8.1 | BSD-3-Clause | Wrapper. See the HEVC/libde265 note below. |
+| rawpy | 0.28.0 | MIT (wrapper) | Bundles **LibRaw**. See the LibRaw note below. |
+| flask | 3.1.3 | BSD-3-Clause | Permissive. |
+| gunicorn | 23.0.0 | MIT | Permissive. Container server only. |
+| boto3 | 1.40.49 | Apache-2.0 | Optional (S3 mode / Phase 3). Permissive. |
+
+Transitive dependencies pulled in by the above (werkzeug, jinja2, markupsafe,
+itsdangerous, blinker, click, botocore, packaging) are all BSD-3-Clause, MIT,
+or Apache-2.0 — the permissive family. No copyleft among them.
+
+## Licences that need a note
+
+**LibRaw (bundled inside `rawpy`).** `rawpy` itself is MIT and, by its authors'
+own statement, deliberately does not use or distribute GPL'd code. The LibRaw
+library it wraps is dual-licensed under **LGPL-2.1** and **CDDL-1.0**; the
+standard PyPI `rawpy` wheels ship the LGPL build (the GPL-only demosaic
+algorithms live in a separate `rawpy-demosaic` package that is *not* used here).
+LGPL is fine for this project: LibRaw is a dynamically linked shared library
+loaded by a wheel, not statically linked into our own code, and nothing here is
+redistributed as a closed binary. No action needed; recorded because "RAW
+support" quietly brings an LGPL component into the stack and a thesis should
+say so.
+Sources: [rawpy LICENSE (MIT)](https://github.com/letmaik/rawpy/blob/master/LICENSE),
+[rawpy setup.py note on avoiding GPL](https://github.com/letmaik/rawpy/blob/main/setup.py).
+Content was rephrased for compliance with licensing restrictions.
+
+**HEVC / libde265 (under `pillow_heif`).** `pillow_heif` is BSD-3-Clause, but
+HEIC decoding ultimately relies on an HEVC decoder (libde265). HEVC is covered
+by patent pools; decoding photos for a non-commercial academic project is not a
+licensing problem, but if this ever became a commercial product the HEVC
+patent position would need review. Flagged, not blocking.
+
+## Models and weights
+
+None yet. Phase 2 introduces ML models; each model and weight file will be added
+here with its licence **before** it is used, and any non-commercial or
+research-only licence will be flagged explicitly. Weights are never committed to
+the repo (see `.gitignore`); a download script with checksums will fetch them.
+
+## How to refresh this list
+
+```bash
+for p in opencv-python-headless numpy pillow pillow-heif rawpy flask gunicorn boto3; do
+  .venv/bin/python -m pip show "$p" | grep -iE "^(Name|Version|License):"
+done
+```
+
+Where `License:` comes back blank, confirm from the project's own `LICENSE`
+file rather than guessing, and record the source here.
