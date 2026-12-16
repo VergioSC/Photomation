@@ -1,0 +1,17 @@
+# Optional ML dependencies. Only needed for the ML scorer (ml/) and the
+# evaluation experiment (eval/run_experiment.py). Kept out of requirements.txt
+# because a plain local cull or the web dashboard never touches them.
+#
+# Install with:  .venv/bin/pip install -r requirements-ml.txt
+#
+# ONNX Runtime, not torch: CPU inference keeps the container small (~20-50MB vs
+# 800MB+ for a torch stack), which matters for the Phase 3 Fargate/Lambda image
+# and its cold start. Verified to run real CPU inference on Python 3.14 (the
+# cp314 wheel installs and executes), so the worker does NOT need pinning to an
+# older Python. See docs/decisions/0003-ml-stack-and-python-version.md.
+onnxruntime==1.32.0
+
+# onnx (the model format library) is only needed to BUILD or inspect models -
+# the tests construct a tiny synthetic model with it, and download_models.py
+# can verify a graph. The runtime above does not depend on it for inference.
+onnx==1.23.2

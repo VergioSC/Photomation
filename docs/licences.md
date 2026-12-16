@@ -5,7 +5,7 @@ Kept current so the FYP report can state the licensing position accurately and
 flag anything that is not freely usable. Academic use is fine for everything
 here; this is a record, not a blocker.
 
-Last reviewed: 2026-12-16 (Phase 0).
+Last reviewed: 2026-12-16 (Phase 2).
 
 ## Python libraries (runtime)
 
@@ -27,6 +27,19 @@ blank, from the project's canonical source.
 Transitive dependencies pulled in by the above (werkzeug, jinja2, markupsafe,
 itsdangerous, blinker, click, botocore, packaging) are all BSD-3-Clause, MIT,
 or Apache-2.0 — the permissive family. No copyleft among them.
+
+## ML libraries (optional, `requirements-ml.txt`)
+
+Installed only for the ML scorer (`ml/`) and the evaluation experiment. All
+permissive.
+
+| Library | Version | Licence | Notes |
+|---|---|---|---|
+| onnxruntime | 1.32.0 | MIT | CPU inference. Chosen over torch for size — see ADR 0003. |
+| onnx | 1.23.2 | Apache-2.0 | Model format; used to build/inspect models, not for inference. (PyPI metadata blank; ONNX is Apache-2.0.) |
+
+Transitive ML dependencies (flatbuffers, protobuf) are Apache-2.0 / BSD — also
+permissive.
 
 ## Licences that need a note
 
@@ -52,10 +65,18 @@ patent position would need review. Flagged, not blocking.
 
 ## Models and weights
 
-None yet. Phase 2 introduces ML models; each model and weight file will be added
-here with its licence **before** it is used, and any non-commercial or
-research-only licence will be flagged explicitly. Weights are never committed to
-the repo (see `.gitignore`); a download script with checksums will fetch them.
+None yet. The Phase 2 framework (the `Scorer` interface, the ONNX plumbing, the
+checksummed download script, the experiment harness) is in place, but no model
+is registered. Each candidate model will be added to `ml/download_models.py` and
+to this table **in the same change that adds the scorer using it, and before it
+is used**, with its URL, SHA-256 and licence. Any non-commercial or
+research-only licence will be flagged explicitly here. Weights are never
+committed (see `.gitignore`); the download script fetches and checksum-verifies
+them.
+
+| Model | Purpose | File size | Licence | Flag |
+|---|---|---|---|---|
+| _(none registered yet)_ | | | | |
 
 ## How to refresh this list
 
