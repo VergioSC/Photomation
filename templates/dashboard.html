@@ -7,16 +7,20 @@
   <div class="wrap">
 
     <div class="dash-head">
-      <div>
+      <div class="dash-title">
         <h1 class="glitch" data-text="CULL">CULL</h1>
-        <p class="caption mono" style="margin-top: var(--s2)">{{ input_dir }}</p>
+        <p class="caption mono dash-path" title="{{ input_dir }}">{{ input_dir }}</p>
       </div>
-      <div style="margin-left:auto; display:flex; gap:var(--s3); flex-wrap:wrap">
-        <button class="btn btn-secondary btn-small" id="rescan">Rescan</button>
-        <button class="btn btn-secondary btn-small" id="new-batch"
-                title="Finish with this shoot and start empty">New batch</button>
-        <button class="btn btn-secondary btn-small hidden" id="empty-trash"></button>
-        <a class="btn btn-secondary btn-small" href="/api/download/keep">Download keepers</a>
+      <div class="dash-actions">
+        <!-- Utility actions, grouped and quiet; the one that writes is set
+             apart on the right so it reads as the primary action. -->
+        <div class="btn-group" role="group" aria-label="Batch actions">
+          <button class="btn btn-secondary btn-small" id="rescan">Rescan</button>
+          <button class="btn btn-secondary btn-small" id="new-batch"
+                  title="Finish with this shoot and start empty">New batch</button>
+          <button class="btn btn-secondary btn-small hidden" id="empty-trash"></button>
+          <a class="btn btn-secondary btn-small" href="/api/download/keep">Download keepers</a>
+        </div>
         <button class="btn btn-small" id="apply" disabled>Apply &amp; copy</button>
       </div>
     </div>
@@ -80,31 +84,33 @@
           </div>
         </div>
 
-        <div class="control-row" style="margin-top: var(--s5)">
-          <div>
-            <div class="stat-label" style="margin:0 0 var(--s1)">Threshold</div>
-            <div class="threshold-value mono" id="threshold-display">{{ default_threshold | round | int }}</div>
+        <div class="threshold-box">
+          <div class="control-row">
+            <div class="threshold-readout">
+              <div class="stat-label">Threshold</div>
+              <div class="threshold-value mono" id="threshold-display">{{ default_threshold | round | int }}</div>
+            </div>
+            <input type="range" id="threshold-slider" min="0" max="1000" step="1"
+                   value="{{ default_threshold | round | int }}"
+                   aria-label="Blur score threshold">
+            <input type="number" id="threshold-input" min="0" step="1"
+                   value="{{ default_threshold | round | int }}"
+                   aria-label="Blur score threshold, exact value">
           </div>
-          <input type="range" id="threshold-slider" min="0" max="1000" step="1"
-                 value="{{ default_threshold | round | int }}"
-                 aria-label="Blur score threshold">
-          <input type="number" id="threshold-input" min="0" step="1"
-                 value="{{ default_threshold | round | int }}"
-                 aria-label="Blur score threshold, exact value">
-        </div>
 
-        <div class="chart-wrap">
-          <div class="chart-title">Score distribution</div>
-          <p class="caption" style="margin-bottom: var(--s3)">
-            Each bar is a group of photos. Look for the gap between your keepers and
-            your rejects, and put the threshold in it. The axis is compressed towards
-            the right, so a single very sharp frame can't squash everything else.
-          </p>
-          <svg id="histogram" role="img" aria-label="Distribution of sharpness scores"></svg>
+          <div class="chart-wrap">
+            <div class="chart-title">Score distribution</div>
+            <p class="caption chart-caption">
+              Each bar is a group of photos. Look for the gap between your keepers and
+              your rejects, and put the threshold in it. The axis is compressed towards
+              the right, so a single very sharp frame can't squash everything else.
+            </p>
+            <svg id="histogram" role="img" aria-label="Distribution of sharpness scores"></svg>
+          </div>
         </div>
 
         <div class="skipped-list hidden" id="skipped-panel">
-          <div class="stat-label" style="margin-bottom: var(--s2)">Skipped</div>
+          <div class="stat-label skipped-title">Skipped</div>
           <div id="skipped-items"></div>
         </div>
       </section>
