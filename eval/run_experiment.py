@@ -72,9 +72,11 @@ def _candidate_factories():
     one entry, and the harness need not change.
     """
     factories = {}
-    # Example (a candidate adds a line like this):
-    #   from ml.subject_sharpness import SubjectSharpnessScorer
-    #   factories["subject"] = SubjectSharpnessScorer
+    # Candidate 1: subject-aware sharpness (U^2-Net subject region). Imported
+    # inside the try in available_scorers(), so a missing onnxruntime or a
+    # missing model file is a skip with a note, not a crash.
+    from ml.subject_sharpness import SubjectSharpnessScorer
+    factories["subject"] = SubjectSharpnessScorer
     return factories
 
 

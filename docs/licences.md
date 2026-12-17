@@ -76,7 +76,15 @@ them.
 
 | Model | Purpose | File size | Licence | Flag |
 |---|---|---|---|---|
-| _(none registered yet)_ | | | | |
+| U²-Net small (`u2netp.onnx`) | Subject detection for subject-aware sharpness (candidate 1) | 4.4 MB | Apache-2.0 | none — permissive, OK for academic and commercial use |
+
+**U²-Net (`u2netp`).** Salient-object-detection model from Qin et al.,
+*Pattern Recognition* 106 (2020), upstream repo
+[xuebinqin/U-2-Net](https://github.com/xuebinqin/U-2-Net), released under
+**Apache-2.0**. The ONNX export used here is pinned by SHA-256 in
+`ml/download_models.py` (`309c8469…76f4ddd8`) and fetched by the download
+script, never committed. Apache-2.0 is permissive; no restriction for this
+project. Content was rephrased for compliance with licensing restrictions.
 
 ## How to refresh this list
 

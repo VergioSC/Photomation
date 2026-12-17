@@ -46,19 +46,23 @@ class ModelSpec:
         return MODELS_DIR / self.filename
 
 
-# Registry. Empty of real models until a candidate adds one; the structure and
-# the verification are what Phase 2 needs in place first. Example of the shape a
-# candidate will add (commented so --list shows nothing until a real one lands):
-#
-#   ModelSpec(
-#       name="u2netp",
-#       filename="u2netp.onnx",
-#       url="https://.../u2netp.onnx",
-#       sha256="<64 hex chars>",
-#       licence="Apache-2.0",
-#       source="U^2-Net portrait/saliency, ONNX export",
-#   ),
-REGISTRY: list[ModelSpec] = []
+# Registry. Each candidate adds its model here with a URL, SHA-256 and licence,
+# in the same change that adds the scorer using it.
+REGISTRY: list[ModelSpec] = [
+    ModelSpec(
+        name="u2netp",
+        filename="u2netp.onnx",
+        # The small ("portable") U^2-Net, a salient-object-detection model: it
+        # outputs a per-pixel map of where the subject is. The subject-aware
+        # sharpness scorer uses that to measure sharpness inside the subject.
+        # ~4.4MB, CPU-friendly, verified to run on Python 3.14.
+        url="https://huggingface.co/edgetools/u2netp/resolve/main/u2netp.onnx",
+        sha256="309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8",
+        licence="Apache-2.0",
+        source="U^2-Net (Qin et al., Pattern Recognition 2020), small variant, "
+               "ONNX export; weights Apache-2.0 per the upstream repo.",
+    ),
+]
 
 
 def _by_name(name):
