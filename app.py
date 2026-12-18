@@ -764,6 +764,84 @@ def api_empty_trash():
     return jsonify({"removed": removed, "freed_bytes": freed})
 
 
+@app.get("/api/enhance/status")
+def api_enhance_status():
+    """Whether AI enhancement can run here, so the page can show or hide it.
+
+    Enhancement is optional: it needs requirements-ml.txt and a downloaded
+    model. When either is missing the page should not offer a button that only
+    errors.
+    """
+    try:
+        from ml import enhance as enhance_module
+        return jsonify({"available": enhance_module.available(),
+                        "model": enhance_module.MODEL_FILE})
+    except ImportError:
+        return jsonify({"available": False, "model": None})
+
+
+@app.post("/api/enhance/<path:name>")
+def api_enhance(name):
+    """AI-enhance one keeper into a NEW file. The original is never touched.
+
+    This is generative restoration - it alters the photo's content, unlike the
+    measurement-based auto-adjust. It is opt-in, one photo at a time (it is slow
+    on CPU), and writes to output/enhanced/<name>.jpg so nothing is overwritten.
+    """
+    try:
+        from ml import enhance as enhance_module
+    except ImportError:
+        return jsonify({"error": "AI enhance needs requirements-ml.txt"}), 503
+    if not enhance_module.available():
+        return jsonify({"error": "AI enhance needs the realesr-general-x4v3 "
+                                 "model; run ml/download_models.py"}), 503
+
+    ref = keep_store.resolve(name)
+    if ref is None:
+        return jsonify({"error": "not found"}), 404
+
+    try:
+        scale = float(request.args.get("scale", 2))
+    except ValueError:
+        scale = 2.0
+    scale = max(1.0, min(4.0, scale))
+
+    enhanced_dir = config.OUTPUT_DIR / "enhanced"
+    target = enhanced_dir / f"{ref.path.stem}.jpg"
+    try:
+        elapsed_ms, (out_w, out_h) = enhance_module.Enhancer().enhance_file(
+            ref.path, target, scale=scale)
+    except enhance_module.EnhanceError as exc:
+        return jsonify({"error": str(exc)}), 422
+
+    return jsonify({
+        "enhanced": ref.name,
+        "out": target.name,
+        "dir": str(enhanced_dir),
+        "width": out_w, "height": out_h,
+        "elapsed_ms": round(elapsed_ms, 1),
+        # Say plainly what this is, so the UI and any log are honest about it.
+        "kind": "ai-generative",
+        "note": "AI-enhanced copy written; your original was not changed.",
+    })
+
+
+@app.get("/api/enhanced/<path:name>")
+def api_enhanced(name):
+    """Serve an AI-enhanced file for the before/after view. Resolved by lookup."""
+    enhanced_dir = config.OUTPUT_DIR / "enhanced"
+    # Resolve by listing, never by joining the untrusted name onto a path.
+    match = None
+    if enhanced_dir.is_dir():
+        for path in enhanced_dir.iterdir():
+            if path.is_file() and path.name == name:
+                match = path
+                break
+    if match is None:
+        return jsonify({"error": "not found"}), 404
+    return send_file(match, mimetype="image/jpeg")
+
+
 @app.get("/api/backend")
 def api_backend():
     """Which storage this instance is running on, so the page can adapt."""

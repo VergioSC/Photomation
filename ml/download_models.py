@@ -62,6 +62,25 @@ REGISTRY: list[ModelSpec] = [
         source="U^2-Net (Qin et al., Pattern Recognition 2020), small variant, "
                "ONNX export; weights Apache-2.0 per the upstream repo.",
     ),
+    ModelSpec(
+        name="realesr-general-x4v3",
+        filename="realesr-general-x4v3.onnx",
+        # Real-ESRGAN general-purpose 4x upscaler/restorer. This is the GENERATIVE
+        # AI-enhance model - it invents detail to restore a photo, which is the
+        # opposite of the measurement-based auto-adjust. ~4.9MB, CPU-capable,
+        # verified on Python 3.14. See docs/decisions/0005 for the deliberate
+        # reversal of the "originals never modified / no fabrication" principle.
+        url="https://huggingface.co/Heliosoph/realesrgan-onnx/resolve/main/"
+            "realesr-general-x4v3.onnx",
+        sha256="09b757accd747d7e423c1d352b3e8f23e77cc5742d04bae958d4eb8082b76fa4",
+        # Code is BSD-3-Clause. The authors have not separately stated a licence
+        # for the pretrained WEIGHTS; the common reading is that BSD-3 covers the
+        # released weights too, but it is not spelled out. Fine for academic use;
+        # flagged in docs/licences.md.
+        licence="BSD-3-Clause (code); weights licence not separately stated",
+        source="Real-ESRGAN realesr-general-x4v3 (Wang et al., ICCVW 2021), "
+               "ONNX export; code BSD-3-Clause, weights licence unconfirmed.",
+    ),
 ]
 
 

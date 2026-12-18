@@ -77,6 +77,7 @@ them.
 | Model | Purpose | File size | Licence | Flag |
 |---|---|---|---|---|
 | U²-Net small (`u2netp.onnx`) | Subject detection for subject-aware sharpness (candidate 1) | 4.4 MB | Apache-2.0 | none — permissive, OK for academic and commercial use |
+| Real-ESRGAN `realesr-general-x4v3` (`realesr-general-x4v3.onnx`) | Generative AI enhancement (opt-in, non-destructive) | 4.9 MB | BSD-3-Clause (code); weights not separately stated | **flagged** — weights licence unconfirmed; fine for academic use, revisit before any commercial use |
 
 **U²-Net (`u2netp`).** Salient-object-detection model from Qin et al.,
 *Pattern Recognition* 106 (2020), upstream repo
@@ -85,6 +86,24 @@ them.
 `ml/download_models.py` (`309c8469…76f4ddd8`) and fetched by the download
 script, never committed. Apache-2.0 is permissive; no restriction for this
 project. Content was rephrased for compliance with licensing restrictions.
+
+**Real-ESRGAN (`realesr-general-x4v3`).** General-purpose generative super-
+resolution / restoration model from Wang et al. (ICCVW 2021), upstream
+[xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN). The **code is
+BSD-3-Clause**, but the authors have **not separately stated a licence for the
+pretrained weights** — open issues
+([#1015](https://github.com/xinntao/Real-ESRGAN/issues/1015),
+[#1016](https://github.com/xinntao/Real-ESRGAN/issues/1016)) ask them to
+confirm it and are unanswered. The common reading is that BSD-3 covers the
+released weights too, but it is not spelled out. This is **not** a
+non-commercial/research-only licence; it is permissive code with an unconfirmed
+weights statement, acceptable for this academic FYP. Were this to become a
+commercial product, the weights question would need a direct answer from the
+authors first. The ONNX export is pinned by SHA-256 in `ml/download_models.py`
+(`09b757ac…82b76fa4`) and fetched by the download script, never committed. It
+powers the AI-enhance feature, which reverses the project's original "no
+fabrication" principle — see `docs/decisions/0005`.
+*(Content was rephrased for compliance with licensing restrictions.)*
 
 ## How to refresh this list
 
