@@ -250,22 +250,58 @@ a:hover { color: var(--void); background: var(--volt); }
 
 /* ============================ dashboard ============================ */
 .dash { padding: var(--s6) 0 var(--s9); }
-.dash-head { display: flex; align-items: flex-end; gap: var(--s5); flex-wrap: wrap; margin-bottom: var(--s6); }
+.dash-head { display: flex; align-items: flex-end; gap: var(--s5); flex-wrap: wrap; margin-bottom: var(--s5); }
 .dash-head h1 { font-size: clamp(26px, 4vw, 38px); }
 .dash-head .glitch { text-shadow: 3px 3px 0 var(--volt); }
+.dash-title { min-width: 0; }
+/* The input path is secondary info and often long; keep it on one tidy line
+   rather than letting it wrap and shove the buttons around. */
+.dash-path {
+  margin-top: var(--s2); max-width: 420px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 
-.stats { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+/* Actions: a quiet group of utilities, with the one write action set apart so
+   the eye lands on it. On a narrow screen the group wraps as a unit. */
+.dash-actions { margin-left: auto; display: flex; align-items: center;
+                gap: var(--s4); flex-wrap: wrap; }
+.btn-group { display: flex; gap: var(--s2); flex-wrap: wrap; }
+/* A faint rule between the utilities and the primary action, in the print-run
+   style already used elsewhere. Hidden once they wrap onto their own lines. */
+.dash-actions > #apply { position: relative; }
+@media (min-width: 760px) {
+  .dash-actions > #apply::before {
+    content: ""; position: absolute; left: calc(var(--s4) * -0.5 - 1px);
+    top: 50%; transform: translateY(-50%); width: 1px; height: 22px;
+    background: var(--line);
+  }
+}
+
+/* Stats: tighter, and the Keep count is the hero - it is the number the whole
+   page exists to produce, so it is larger and carries the accent. */
+.stats { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
 .stat { padding: var(--s4); background: var(--surface-2); border: 1px solid var(--line); }
-.stat-value { font-size: 28px; font-weight: 700; line-height: 1; color: var(--ink); }
+.stat-value { font-size: 26px; font-weight: 700; line-height: 1; color: var(--ink);
+              font-variant-numeric: tabular-nums; }
 .stat-label {
   font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
   color: var(--ink-3); margin-top: var(--s2);
 }
-.stat-keep { border-color: var(--volt); }
-.stat-keep .stat-value { color: var(--volt); }
+.stat-keep { border-color: var(--volt); background: linear-gradient(
+  135deg, rgba(41,171,226,0.08), var(--surface-2) 60%); }
+.stat-keep .stat-value { color: var(--volt); font-size: 32px; }
 
-.control-row { display: flex; align-items: center; gap: var(--s5); flex-wrap: wrap; }
-.threshold-value { font-size: 26px; font-weight: 700; min-width: 86px; color: var(--volt); }
+/* Threshold + chart share one framed block, so the control that drives the
+   buckets reads as one thing rather than three stacked strips. */
+.threshold-box {
+  margin-top: var(--s5); padding: var(--s4);
+  border: 1px solid var(--line); background: var(--surface-2);
+}
+.control-row { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; }
+.threshold-readout { min-width: 96px; }
+.threshold-readout .stat-label { margin: 0 0 var(--s1); }
+.threshold-value { font-size: 30px; font-weight: 700; min-width: 86px; color: var(--volt);
+                   line-height: 1; }
 
 /* Sliders: blocky, no rounded thumb */
 input[type="range"] {
@@ -301,9 +337,11 @@ input[type="number"]:focus, .select:focus { outline: none; border-color: var(--v
 .toggle input { width: 14px; height: 14px; accent-color: var(--volt); cursor: pointer; }
 
 /* Histogram */
-.chart-wrap { margin-top: var(--s5); }
+.chart-wrap { margin-top: var(--s4); padding-top: var(--s4);
+              border-top: 1px solid var(--line); }
 .chart-title { font-size: 10px; font-weight: 700; letter-spacing: 0.18em;
                text-transform: uppercase; color: var(--ink-3); margin-bottom: var(--s1); }
+.chart-caption { margin-bottom: var(--s3); max-width: 62ch; }
 #histogram { width: 100%; height: 150px; display: block; }
 .axis-line { stroke: var(--line); stroke-width: 1; }
 .axis-text { fill: var(--ink-3); font-size: 10px; font-family: var(--mono); }
@@ -332,6 +370,17 @@ input[type="number"]:focus, .select:focus { outline: none; border-color: var(--v
 .column-keep .column-count { background: var(--volt); color: var(--void); border-color: var(--volt); }
 
 .grid { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+
+/* Dashboard rhythm: a tighter, more even vertical stack so the page reads as a
+   sequence of steps rather than a sprawl of equally heavy slabs. Scoped to
+   .dash so the landing page keeps its roomier spacing. */
+.dash .panel { margin-bottom: var(--s4); padding: var(--s4) var(--s5); }
+.dash .columns { margin-top: var(--s4); }
+.dash .findings { margin-bottom: var(--s4); }
+/* The dropzone is tall and dominates when empty; calm it once photos exist by
+   letting it sit as a normal panel. It stays obvious while the shoot is empty
+   because the empty-state panel sits right under it. */
+.dash .dropzone h3 { margin-bottom: var(--s1); }
 
 /* Photo cards. The IMAGE ITSELF gets no filter, tint or texture. */
 .photo {
@@ -379,6 +428,7 @@ input[type="number"]:focus, .select:focus { outline: none; border-color: var(--v
               background: var(--surface-3); color: var(--sky); border: 1px solid var(--line); }
 
 .skipped-list { margin-top: var(--s4); padding-top: var(--s4); border-top: 1px dashed var(--line); }
+.skipped-title { margin-bottom: var(--s2); }
 .skipped-item { font-size: 11px; color: var(--warn); display: flex; gap: var(--s2); }
 .skipped-item::before { content: "!"; color: var(--warn); font-weight: 700; }
 
