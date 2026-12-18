@@ -254,6 +254,13 @@ a:hover { color: var(--void); background: var(--volt); }
 .dash-head h1 { font-size: clamp(26px, 4vw, 38px); }
 .dash-head .glitch { text-shadow: 3px 3px 0 var(--volt); }
 .dash-title { min-width: 0; }
+/* A one-line brief so a first-time user knows what this page is for and what
+   the end of it is (Apply, then Edit) - the flow was not obvious before. */
+.dash-intro {
+  margin-top: var(--s2); max-width: 64ch;
+  font-size: 12px; color: var(--ink-2); line-height: 1.6;
+}
+.dash-intro b { color: var(--volt); font-weight: 700; }
 /* The input path is secondary info and often long; keep it on one tidy line
    rather than letting it wrap and shove the buttons around. */
 .dash-path {
