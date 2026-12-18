@@ -23,6 +23,11 @@
         </div>
         <button class="btn btn-small" id="apply" disabled>Apply &amp; copy</button>
       </div>
+      <!-- A small pasted sticker, rotated like the wheatpaste the skin is built
+           on. Decorative only, hidden from assistive tech and under
+           reduced-motion it simply does not wobble. -->
+      <img class="mascot-sticker" src="{{ url_for('static', filename='mascot.svg') }}"
+           alt="" aria-hidden="true" width="56" height="70">
     </div>
 
     <!-- Add photos: drag and drop, or pick them. No Finder needed. -->
@@ -47,6 +52,8 @@
     <div class="findings hidden" id="findings"></div>
 
     <section class="panel empty {% if photo_count %}hidden{% endif %}" id="empty-state">
+      <img class="mascot mascot-idle" src="{{ url_for('static', filename='mascot.svg') }}"
+           alt="" aria-hidden="true" width="96" height="120">
       <h3>No signal</h3>
       <p>Feed it some photos above, then hit rescan.</p>
       <div class="dither dither-1" style="height:10px;max-width:260px;margin:var(--s4) auto 0" aria-hidden="true"></div>

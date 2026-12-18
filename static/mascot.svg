@@ -1,0 +1,48 @@
+<!-- PHOTOMATION mascot: "The Culler".
+     An original wheatpaste-style sticker in the house 1-bit / hard-edge look,
+     NOT the Watch Dogs or DedSec mark (that is Ubisoft's trademark and would be
+     an IP problem). A hooded figure whose head is a camera - the tool, drawn as
+     a street-art character. Flat shapes, one accent (volt blue), hard edges, no
+     gradients, so it reads as screen-printed rather than glowing.
+     currentColor is the outline so a page can tint it; the volt variable is
+     the accent, falling back to the blue hex when used as a standalone file. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" fill="none"
+     role="img" aria-label="Photomation mascot: a hooded figure with a camera head">
+  <!-- torn-paper backing, so it sits like a pasted sticker -->
+  <path d="M8 6 L112 10 L116 140 L10 146 L4 70 Z"
+        fill="#0a0b0d" stroke="#23272d" stroke-width="2"/>
+
+  <!-- hood / shoulders -->
+  <path d="M26 142 L28 96 Q30 64 60 60 Q90 64 92 96 L94 142 Z"
+        fill="#121417" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+  <!-- hood opening -->
+  <path d="M40 92 Q42 70 60 68 Q78 70 80 92 L74 96 L46 96 Z"
+        fill="#000" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- camera head: body -->
+  <rect x="38" y="30" width="44" height="34" rx="1"
+        fill="#121417" stroke="currentColor" stroke-width="3"/>
+  <!-- camera top bump / viewfinder -->
+  <rect x="46" y="23" width="18" height="8" fill="#121417"
+        stroke="currentColor" stroke-width="3"/>
+  <!-- shutter button -->
+  <rect x="70" y="24" width="7" height="5" fill="var(--volt, #29abe2)"/>
+  <!-- lens: the one glowing eye -->
+  <circle cx="60" cy="47" r="12" fill="#000" stroke="currentColor" stroke-width="3"/>
+  <circle cx="60" cy="47" r="6.5" fill="var(--volt, #29abe2)"/>
+  <circle cx="57" cy="44" r="2" fill="#fff"/>
+  <!-- little flash LED -->
+  <rect x="43" y="35" width="4" height="4" fill="#fff"/>
+
+  <!-- 1-bit dither band across the chest, like a stencilled stripe -->
+  <g fill="var(--volt, #29abe2)" opacity="0.8">
+    <rect x="40" y="108" width="6" height="6"/><rect x="52" y="108" width="6" height="6"/>
+    <rect x="64" y="108" width="6" height="6"/><rect x="76" y="108" width="6" height="6"/>
+    <rect x="46" y="114" width="6" height="6"/><rect x="58" y="114" width="6" height="6"/>
+    <rect x="70" y="114" width="6" height="6"/>
+  </g>
+
+  <!-- glitch offset ghost of the lens, drawn once in accent for the misregister look -->
+  <circle cx="63" cy="47" r="12" stroke="var(--volt, #29abe2)" stroke-width="1"
+          opacity="0.5"/>
+</svg>
