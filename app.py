@@ -124,6 +124,28 @@ def dashboard():
     )
 
 
+def _ml_scorer_for(name):
+    """Build the requested ML scorer, or return a reason it is unavailable.
+
+    Returns (scorer, note). note is None on success, or a short string the
+    page can show once when the scorer cannot be built - a missing onnxruntime
+    or a model file that has not been downloaded. Either way the scan still
+    runs on the classical score; the ML column is simply absent.
+    """
+    if name != "subject":
+        return None, None
+    try:
+        from ml.subject_sharpness import SubjectSharpnessScorer, MODELS_DIR
+        if not (MODELS_DIR / "u2netp.onnx").is_file():
+            return None, ("subject-aware scoring needs the u2netp model; run "
+                          "ml/download_models.py")
+        return SubjectSharpnessScorer(), None
+    except ImportError:
+        return None, "subject-aware scoring needs requirements-ml.txt (onnxruntime)"
+    except Exception as exc:                       # pragma: no cover - defensive
+        return None, f"subject-aware scoring unavailable: {exc}"
+
+
 @app.get("/api/scan")
 def api_scan():
     """Stream one scored photo at a time as Server-Sent Events.
@@ -133,8 +155,17 @@ def api_scan():
     """
     refs = store.list_photos()
 
+    # The ML score is opt-in (?ml=subject). The classical scan is fast and
+    # needs no model; running U^2-Net on every photo would make an ordinary
+    # scan much slower and would need the weights present. So it is added only
+    # when asked for, and if the model or onnxruntime is missing the scan still
+    # completes on the classical score, with one note rather than a crash.
+    ml_scorer, ml_note = _ml_scorer_for(request.args.get("ml", ""))
+
     def generate():
-        yield _sse({"type": "start", "total": len(refs)})
+        yield _sse({"type": "start", "total": len(refs),
+                    "ml": ml_scorer.name if ml_scorer else None,
+                    "ml_error": ml_note})
         for index, ref in enumerate(refs, start=1):
             # score_photo is the same measurements this route always computed,
             # now in one worker-safe call (scoring.py). It returns a load_error
@@ -162,6 +193,13 @@ def api_scan():
                     "black": round(result.black, 4),
                     "blown": round(result.blown, 4),
                 }
+                if ml_scorer is not None:
+                    # The ML score sits ALONGSIDE the classical one, never
+                    # replacing it, so the page can show both and the thesis
+                    # comparison is visible. Reuse the already-decoded path.
+                    ml = ml_scorer.score(ref.path, photo_name=ref.name)
+                    payload["ml_score"] = round(ml.quality, 1) if ml.ok else None
+                    payload["ml_subject"] = bool(ml.extra.get("subject")) if ml.ok else False
             else:
                 payload = {
                     "type": "skipped",

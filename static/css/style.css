@@ -291,6 +291,24 @@ a:hover { color: var(--void); background: var(--volt); }
   135deg, rgba(41,171,226,0.08), var(--surface-2) 60%); }
 .stat-keep .stat-value { color: var(--volt); font-size: 32px; }
 
+/* Score mode: classical vs subject-aware ML. A hard-edged segmented control
+   in the house style - the active half is filled volt, like the nav. This is
+   where the thesis comparison is driven from. */
+.score-mode { display: flex; align-items: center; gap: var(--s3);
+              margin-top: var(--s5); flex-wrap: wrap; }
+.segmented { display: inline-flex; border: 1px solid var(--line); }
+.seg-btn {
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 7px 14px; border: 0; background: var(--surface-2); color: var(--ink-2);
+  cursor: pointer; border-right: 1px solid var(--line);
+}
+.seg-btn:last-child { border-right: 0; }
+.seg-btn:hover { color: var(--volt); }
+.seg-btn.active { background: var(--volt); color: var(--void); }
+.seg-btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+.score-mode-note { color: var(--ink-3); }
+
 /* Threshold + chart share one framed block, so the control that drives the
    buckets reads as one thing rather than three stacked strips. */
 .threshold-box {
@@ -400,6 +418,10 @@ input[type="number"]:focus, .select:focus { outline: none; border-color: var(--v
 .photo-meta { padding: var(--s2) var(--s3) var(--s3); }
 .photo-score { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .photo-keep .photo-score { color: var(--volt); }
+/* The non-active score, shown small so both the classical and ML numbers are
+   visible on the card at once. */
+.photo-alt-score { font-size: 9px; color: var(--ink-3); letter-spacing: 0.03em;
+                   font-variant-numeric: tabular-nums; margin-top: 1px; }
 .photo-name { font-size: 10px; color: var(--ink-3); overflow: hidden;
               text-overflow: ellipsis; white-space: nowrap; }
 .photo-exif { font-size: 9px; color: var(--ink-3); letter-spacing: 0.04em;
