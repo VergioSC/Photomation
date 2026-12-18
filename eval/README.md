@@ -119,3 +119,31 @@ Culling is framed as detecting the **cull** class (positive = cull).
 When two scorers are compared on the same photos (Phase 2), the difference comes
 with a **paired bootstrap 95% confidence interval**. A difference is only
 claimed when the interval excludes zero.
+
+## Comparing scorers (Phase 2)
+
+`eval/run_experiment.py` runs every available scorer over the labelled shoots,
+tuning each threshold on train and reporting on test, and compares each to the
+classical baseline with a paired bootstrap CI:
+
+```bash
+.venv/bin/pip install -r requirements-ml.txt       # once
+.venv/bin/python ml/download_models.py             # fetch model weights (checksummed)
+
+.venv/bin/python eval/run_experiment.py                      # all scorers
+.venv/bin/python eval/run_experiment.py --scorer classical --scorer subject
+.venv/bin/python eval/run_experiment.py --csv bench/results/experiment.csv
+```
+
+Scorers available so far:
+
+- **classical** — the Phase 0 Laplacian sharpness, the baseline to beat.
+- **subject** — subject-aware sharpness (U²-Net finds the subject; sharpness is
+  measured inside it, not across the whole frame). Targets the classical
+  scorer's blind spot on bokeh portraits and empty-sky shots. Falls back to the
+  whole-frame score when there is no confident subject, so it never scores worse
+  than classical on a frame it cannot judge.
+
+The table marks a scorer `*` when its 95% CI for the F1 difference from
+classical excludes zero. A scorer that does not beat classical is shown plainly
+— that is a real result, not a bug.
