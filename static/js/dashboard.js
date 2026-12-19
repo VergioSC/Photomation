@@ -6,10 +6,17 @@
   "use strict";
 
   const state = {
-    photos: [],        // { name, score, decode }
+    photos: [],        // { name, score, mlScore, mlSubject, decode }
     skipped: [],       // { name, reason }
     threshold: window.PHOTOMATION.defaultThreshold,
     scanning: false,
+    /* Which score drives the sort: the classical whole-frame blur, or the
+       subject-aware ML score. The ML score is a separate scan (it runs a
+       model), so switching re-scans. This is the thesis comparison, made
+       visible: both scores sit on every card, and this chooses which one the
+       threshold and buckets use. */
+    scoreMode: "classical",     // "classical" | "ml"
+    mlError: null,              // set when ML was asked for but is unavailable
     /* Manual decisions, by filename: "keep" or "reject". The whole-frame blur
        score gets portraits and big empty skies wrong, and moving the threshold
        to rescue one photo drags every other photo with it. An override pins
@@ -17,10 +24,17 @@
     overrides: new Map(),
   };
 
-  /* Where a photo lands: a manual override if there is one, else the slider. */
+  /* The active score for a photo, following the Score toggle. Falls back to
+     the classical score when a photo has no ML score (e.g. ML scan not run, or
+     the subject model found nothing and the scorer itself fell back). */
+  const scoreOf = (photo) =>
+    (state.scoreMode === "ml" && photo.mlScore != null) ? photo.mlScore : photo.score;
+
+  /* Where a photo lands: a manual override if there is one, else the slider
+     against the active score. */
   const bucketOf = (photo) =>
     state.overrides.get(photo.name) ??
-    (photo.score >= state.threshold ? "keep" : "reject");
+    (scoreOf(photo) >= state.threshold ? "keep" : "reject");
 
   const el = (id) => document.getElementById(id);
   const ui = {
@@ -65,13 +79,25 @@
     ui.progress.style.width = "0%";
 
     let total = 0;
-    const source = new EventSource("/api/scan");
+    state.mlError = null;
+    // Ask for ML scores only when that mode is selected; the default scan
+    // stays fast and needs no model.
+    const url = state.scoreMode === "ml" ? "/api/scan?ml=subject" : "/api/scan";
+    const source = new EventSource(url);
 
     source.onmessage = (event) => {
       const msg = JSON.parse(event.data);
 
       if (msg.type === "start") {
         total = msg.total;
+        // If ML was asked for but is unavailable, say so once and fall back to
+        // the classical score rather than leaving the sort empty.
+        if (msg.ml_error) {
+          state.mlError = msg.ml_error;
+          state.scoreMode = "classical";
+          syncScoreToggle();
+          toast(msg.ml_error);
+        }
         if (total === 0) {
           source.close();
           state.scanning = false;
@@ -84,6 +110,8 @@
         ui.scanCount.textContent = `0 / ${total}`;
       } else if (msg.type === "photo") {
         state.photos.push({ name: msg.name, score: msg.score, decode: msg.decode,
+                            mlScore: msg.ml_score != null ? msg.ml_score : null,
+                            mlSubject: Boolean(msg.ml_subject),
                             shot: msg.shot || "", iso: msg.iso || 0 });
         ui.scanCount.textContent = `${msg.index} / ${total}`;
         ui.progress.style.width = `${(msg.index / total) * 100}%`;
@@ -115,7 +143,7 @@
   /* Slider must be able to reach the whole range of real scores. */
   function fitSliderRange() {
     if (!state.photos.length) return;
-    const max = Math.max(...state.photos.map((p) => p.score));
+    const max = Math.max(...state.photos.map((p) => scoreOf(p)));
     const ceiling = Math.max(200, Math.ceil(max * 1.05));
     ui.slider.max = String(ceiling);
     if (state.threshold > ceiling) setThreshold(ceiling);
@@ -136,6 +164,35 @@
   ui.number.addEventListener("change", (e) => setThreshold(e.target.value));
   ui.rescan.addEventListener("click", scan);
   ui.apply.addEventListener("click", apply);
+
+  /* ---------------- score mode (classical vs ML) ---------------- */
+
+  function syncScoreToggle() {
+    const ml = state.scoreMode === "ml";
+    el("mode-classical").classList.toggle("active", !ml);
+    el("mode-ml").classList.toggle("active", ml);
+    const note = el("score-mode-note");
+    if (note) {
+      note.textContent = ml
+        ? "Sharpness inside the detected subject (U\u00b2-Net)."
+        : "Whole-frame Laplacian sharpness \u2014 the baseline.";
+    }
+  }
+
+  function setScoreMode(mode) {
+    if (mode === state.scoreMode || state.scanning) return;
+    state.scoreMode = mode;
+    syncScoreToggle();
+    // Classical and ML scores live on very different scales, so a threshold
+    // tuned for one is meaningless for the other. Re-fit the slider after the
+    // scan that this triggers. ML mode needs a model, so it re-scans; so does
+    // switching back, which simply drops the ML column without re-running it -
+    // but a re-scan keeps the two paths identical and the code simple.
+    scan();
+  }
+
+  el("mode-classical").addEventListener("click", () => setScoreMode("classical"));
+  el("mode-ml").addEventListener("click", () => setScoreMode("ml"));
 
   /* ---------------- rendering ---------------- */
 
@@ -205,7 +262,7 @@
     close();
 
     groups.forEach((group, id) => {
-      const pick = group.reduce((best, p) => (p.score > best.score ? p : best), group[0]);
+      const pick = group.reduce((best, p) => (scoreOf(p) > scoreOf(best) ? p : best), group[0]);
       group.forEach((photo, index) => {
         photo.burst = { id, index: index + 1, size: group.length, pick: photo === pick };
       });
@@ -289,7 +346,7 @@
     ui.rejectCount.textContent = reject.length;
 
     if (state.photos.length) {
-      const scores = state.photos.map((p) => p.score);
+      const scores = state.photos.map((p) => scoreOf(p));
       const lo = Math.min(...scores);
       const hi = Math.max(...scores);
       ui.statRange.textContent = `${Math.round(lo)}–${Math.round(hi)}`;
@@ -299,8 +356,8 @@
 
     // Sort sharpest-first in Keep, blurriest-first in Reject: the photos most
     // likely to be misclassified end up nearest the top of each column.
-    paintGrid(ui.keepGrid, [...keep].sort((a, b) => a.score - b.score), true);
-    paintGrid(ui.rejectGrid, [...reject].sort((a, b) => b.score - a.score), false);
+    paintGrid(ui.keepGrid, [...keep].sort((a, b) => scoreOf(a) - scoreOf(b)), true);
+    paintGrid(ui.rejectGrid, [...reject].sort((a, b) => scoreOf(b) - scoreOf(a)), false);
     drawHistogram();
   }
 
@@ -353,7 +410,28 @@
       cardCache.set(photo.name, card);
     }
     const forced = state.overrides.get(photo.name);
-    card.querySelector(".photo-score").textContent = photo.score.toFixed(1);
+    // The active score is the headline; when an ML score exists, show the
+    // other score small beneath it so both are visible side by side - the
+    // thesis comparison, on every card.
+    const scoreEl = card.querySelector(".photo-score");
+    scoreEl.textContent = scoreOf(photo).toFixed(1);
+    let alt = card.querySelector(".photo-alt-score");
+    if (photo.mlScore != null) {
+      if (!alt) {
+        alt = document.createElement("div");
+        alt.className = "photo-alt-score";
+        scoreEl.after(alt);
+      }
+      if (state.scoreMode === "ml") {
+        alt.textContent = `classical ${photo.score.toFixed(1)}`
+          + (photo.mlSubject ? " \u00b7 subject found" : " \u00b7 whole frame");
+      } else {
+        alt.textContent = `ml ${photo.mlScore.toFixed(1)}`
+          + (photo.mlSubject ? " \u00b7 subject" : " \u00b7 no subject");
+      }
+    } else if (alt) {
+      alt.remove();
+    }
     const name = card.querySelector(".photo-name");
     name.textContent = photo.name;
     card.querySelector(".photo-exif").textContent = photo.shot || "";
@@ -430,7 +508,7 @@
     const pad = { top: 8, right: 4, bottom: 22, left: 4 };
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
 
-    const scores = state.photos.map((p) => p.score);
+    const scores = state.photos.map((p) => scoreOf(p));
     const maxScore = Math.max(...scores, 1);
     const binCount = Math.min(32, Math.max(8, Math.ceil(Math.sqrt(scores.length) * 3)));
 
@@ -526,6 +604,23 @@
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "apply failed");
+
+      /* The sort is written to disk - that is the end of culling, and the
+         natural next step is to edit the keepers. Say what happened in plain
+         words and offer the next page, rather than a toast that vanishes and
+         leaves you wondering where the photos went. */
+      const missing = (result.missing && result.missing.length)
+        ? ` ${result.missing.length} could not be found.` : "";
+      const next = await window.ask(
+        "Sorted",
+        `Copied ${result.kept} keeper${result.kept === 1 ? "" : "s"} and `
+        + `${result.rejected} reject${result.rejected === 1 ? "" : "s"} to disk. `
+        + `Your originals were not touched.${missing}`,
+        ["Edit keepers \u2192", "Stay here"]);
+      if (next === "Edit keepers \u2192") {
+        window.location.href = "/grade";
+        return;
+      }
       toast(`Copied ${result.kept} to keep, ${result.rejected} to reject`);
     } catch (err) {
       toast(`Could not apply: ${err.message}`);
@@ -565,7 +660,9 @@
     const photo = state.photos[index];
     el("viewer-name").textContent = photo.name;
     el("viewer-shot").textContent = photo.shot || "";
-    el("viewer-score").textContent = `blur score ${photo.score.toFixed(1)}`;
+    el("viewer-score").textContent = (state.scoreMode === "ml" && photo.mlScore != null)
+      ? `subject score ${photo.mlScore.toFixed(1)} \u00b7 blur ${photo.score.toFixed(1)}`
+      : `blur score ${photo.score.toFixed(1)}`;
     el("viewer-position").textContent = `${index + 1} / ${state.photos.length}`;
     // A big render, because the point is to judge whether it is actually sharp.
     viewerImg.src = `/api/preview/${encodeURIComponent(photo.name)}?from=input&size=2400&lut=none`;

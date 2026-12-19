@@ -105,6 +105,19 @@ powers the AI-enhance feature, which reverses the project's original "no
 fabrication" principle — see `docs/decisions/0005`.
 *(Content was rephrased for compliance with licensing restrictions.)*
 
+## In-repo assets
+
+| Asset | What | Licence | Note |
+|---|---|---|---|
+| `static/mascot.svg` | "The Culler" — the DedSec-style mascot/sticker on the dashboard | original work, part of this repo | **Not** the Watch Dogs / DedSec logo |
+
+**The mascot.** `static/mascot.svg` is an original hand-drawn SVG (a hooded
+figure with a camera for a head) made for this project. It deliberately does
+**not** use Ubisoft's Watch Dogs or DedSec marks — those are trademarked and
+would be an IP problem in an academic repo. It only follows the same *visual
+style* (1-bit, hard-edged, wheatpaste-sticker look), which is not protectable.
+No third-party asset, font, or clip-art is embedded; it is plain SVG shapes.
+
 ## How to refresh this list
 
 ```bash

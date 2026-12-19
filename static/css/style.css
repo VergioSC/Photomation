@@ -254,6 +254,13 @@ a:hover { color: var(--void); background: var(--volt); }
 .dash-head h1 { font-size: clamp(26px, 4vw, 38px); }
 .dash-head .glitch { text-shadow: 3px 3px 0 var(--volt); }
 .dash-title { min-width: 0; }
+/* A one-line brief so a first-time user knows what this page is for and what
+   the end of it is (Apply, then Edit) - the flow was not obvious before. */
+.dash-intro {
+  margin-top: var(--s2); max-width: 64ch;
+  font-size: 12px; color: var(--ink-2); line-height: 1.6;
+}
+.dash-intro b { color: var(--volt); font-weight: 700; }
 /* The input path is secondary info and often long; keep it on one tidy line
    rather than letting it wrap and shove the buttons around. */
 .dash-path {
@@ -290,6 +297,24 @@ a:hover { color: var(--void); background: var(--volt); }
 .stat-keep { border-color: var(--volt); background: linear-gradient(
   135deg, rgba(41,171,226,0.08), var(--surface-2) 60%); }
 .stat-keep .stat-value { color: var(--volt); font-size: 32px; }
+
+/* Score mode: classical vs subject-aware ML. A hard-edged segmented control
+   in the house style - the active half is filled volt, like the nav. This is
+   where the thesis comparison is driven from. */
+.score-mode { display: flex; align-items: center; gap: var(--s3);
+              margin-top: var(--s5); flex-wrap: wrap; }
+.segmented { display: inline-flex; border: 1px solid var(--line); }
+.seg-btn {
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 7px 14px; border: 0; background: var(--surface-2); color: var(--ink-2);
+  cursor: pointer; border-right: 1px solid var(--line);
+}
+.seg-btn:last-child { border-right: 0; }
+.seg-btn:hover { color: var(--volt); }
+.seg-btn.active { background: var(--volt); color: var(--void); }
+.seg-btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+.score-mode-note { color: var(--ink-3); }
 
 /* Threshold + chart share one framed block, so the control that drives the
    buckets reads as one thing rather than three stacked strips. */
@@ -400,6 +425,10 @@ input[type="number"]:focus, .select:focus { outline: none; border-color: var(--v
 .photo-meta { padding: var(--s2) var(--s3) var(--s3); }
 .photo-score { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .photo-keep .photo-score { color: var(--volt); }
+/* The non-active score, shown small so both the classical and ML numbers are
+   visible on the card at once. */
+.photo-alt-score { font-size: 9px; color: var(--ink-3); letter-spacing: 0.03em;
+                   font-variant-numeric: tabular-nums; margin-top: 1px; }
 .photo-name { font-size: 10px; color: var(--ink-3); overflow: hidden;
               text-overflow: ellipsis; white-space: nowrap; }
 .photo-exif { font-size: 9px; color: var(--ink-3); letter-spacing: 0.04em;
@@ -420,8 +449,34 @@ input[type="number"]:focus, .select:focus { outline: none; border-color: var(--v
 .photo:hover .photo-open, .photo-open:focus-visible { opacity: 1; }
 .photo-open:hover { background: var(--volt); color: var(--void); }
 
+/* ---------------- mascot ("The Culler") ---------------- */
+/* An original sticker in the house style. image-rendering stays crisp; the
+   image gets no filter, consistent with the rule that nothing tinted goes over
+   a PHOTOGRAPH - this is line art, not a photo, so a glow on it is fine. */
+.mascot {
+  display: block; margin: 0 auto var(--s4);
+  color: var(--chalk);          /* currentColor drives the outline */
+  filter: drop-shadow(3px 3px 0 var(--volt));   /* the misregistered-print look */
+}
+.mascot-idle { animation: mascot-bob 3.2s var(--ease-smooth) infinite; }
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50%      { transform: translateY(-6px) rotate(1deg); }
+}
+/* The header sticker: pasted at an angle, pinned top-right of the head block. */
+.mascot-sticker {
+  position: absolute; top: -10px; right: -6px; z-index: 2;
+  color: var(--chalk);
+  transform: rotate(7deg);
+  filter: drop-shadow(2px 2px 0 var(--volt));
+  transition: transform 160ms var(--ease-smooth);
+  pointer-events: none;
+}
+.dash-head { position: relative; }
+@media (max-width: 760px) { .mascot-sticker { display: none; } }
+
 /* Empty / skipped */
-.empty { text-align: center; padding: var(--s8) var(--s5); }
+.empty { text-align: center; padding: var(--s7) var(--s5); }
 .empty h3 { margin-bottom: var(--s2); color: var(--volt); }
 .empty p { color: var(--ink-2); margin-bottom: var(--s4); font-size: 12px; }
 .empty code { display: inline-block; font-size: 11px; padding: var(--s2) var(--s3);
@@ -599,9 +654,10 @@ input[type="number"]:focus, .select:focus { outline: none; border-color: var(--v
 .viewer-hint { text-align: center; color: var(--ink-3); padding: var(--s3); margin: 0;
                font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
 
-/* Reduced motion: drop the glitch offsets. */
+/* Reduced motion: drop the glitch offsets and the mascot's idle bob. */
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 1ms !important; }
+  .mascot-idle { animation: none !important; }
 }
 
 /* ===================== wheatpaste + xerox layer ===================== */

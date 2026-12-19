@@ -9,6 +9,9 @@
     <div class="dash-head">
       <div class="dash-title">
         <h1 class="glitch" data-text="CULL">CULL</h1>
+        <p class="dash-intro">Sort a shoot into keepers and rejects by sharpness,
+          then <b>Apply &amp; copy</b> and move on to <b>Edit</b>. Your originals
+          are only ever read and copied, never changed.</p>
         <p class="caption mono dash-path" title="{{ input_dir }}">{{ input_dir }}</p>
       </div>
       <div class="dash-actions">
@@ -23,6 +26,11 @@
         </div>
         <button class="btn btn-small" id="apply" disabled>Apply &amp; copy</button>
       </div>
+      <!-- A small pasted sticker, rotated like the wheatpaste the skin is built
+           on. Decorative only, hidden from assistive tech and under
+           reduced-motion it simply does not wobble. -->
+      <img class="mascot-sticker" src="{{ url_for('static', filename='mascot.svg') }}"
+           alt="" aria-hidden="true" width="56" height="70">
     </div>
 
     <!-- Add photos: drag and drop, or pick them. No Finder needed. -->
@@ -47,6 +55,8 @@
     <div class="findings hidden" id="findings"></div>
 
     <section class="panel empty {% if photo_count %}hidden{% endif %}" id="empty-state">
+      <img class="mascot mascot-idle" src="{{ url_for('static', filename='mascot.svg') }}"
+           alt="" aria-hidden="true" width="96" height="120">
       <h3>No signal</h3>
       <p>Feed it some photos above, then hit rescan.</p>
       <div class="dither dither-1" style="height:10px;max-width:260px;margin:var(--s4) auto 0" aria-hidden="true"></div>
@@ -82,6 +92,17 @@
             <div class="stat-value mono" id="stat-range">—</div>
             <div class="stat-label">Score range</div>
           </div>
+        </div>
+
+        <div class="score-mode">
+          <span class="stat-label">Score</span>
+          <div class="segmented" role="group" aria-label="Which score drives the sort">
+            <button type="button" class="seg-btn active" id="mode-classical"
+                    title="Laplacian sharpness across the whole frame (the baseline)">Classical</button>
+            <button type="button" class="seg-btn" id="mode-ml"
+                    title="Sharpness measured inside the detected subject (U²-Net). Runs a model, so it re-scans.">Subject-aware ML</button>
+          </div>
+          <span class="caption score-mode-note" id="score-mode-note"></span>
         </div>
 
         <div class="threshold-box">
