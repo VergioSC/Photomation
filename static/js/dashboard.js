@@ -526,6 +526,23 @@
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "apply failed");
+
+      /* The sort is written to disk - that is the end of culling, and the
+         natural next step is to edit the keepers. Say what happened in plain
+         words and offer the next page, rather than a toast that vanishes and
+         leaves you wondering where the photos went. */
+      const missing = (result.missing && result.missing.length)
+        ? ` ${result.missing.length} could not be found.` : "";
+      const next = await window.ask(
+        "Sorted",
+        `Copied ${result.kept} keeper${result.kept === 1 ? "" : "s"} and `
+        + `${result.rejected} reject${result.rejected === 1 ? "" : "s"} to disk. `
+        + `Your originals were not touched.${missing}`,
+        ["Edit keepers \u2192", "Stay here"]);
+      if (next === "Edit keepers \u2192") {
+        window.location.href = "/grade";
+        return;
+      }
       toast(`Copied ${result.kept} to keep, ${result.rejected} to reject`);
     } catch (err) {
       toast(`Could not apply: ${err.message}`);
