@@ -87,6 +87,17 @@
           </div>
         </div>
 
+        <div class="score-mode">
+          <span class="stat-label">Score</span>
+          <div class="segmented" role="group" aria-label="Which score drives the sort">
+            <button type="button" class="seg-btn active" id="mode-classical"
+                    title="Laplacian sharpness across the whole frame (the baseline)">Classical</button>
+            <button type="button" class="seg-btn" id="mode-ml"
+                    title="Sharpness measured inside the detected subject (U²-Net). Runs a model, so it re-scans.">Subject-aware ML</button>
+          </div>
+          <span class="caption score-mode-note" id="score-mode-note"></span>
+        </div>
+
         <div class="threshold-box">
           <div class="control-row">
             <div class="threshold-readout">
