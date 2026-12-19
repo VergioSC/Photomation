@@ -23,6 +23,7 @@
     autoNotes: el("auto-notes"), autoNotesGroup: el("auto-notes-group"),
     shotLine: el("shot-line"), autoOpen: el("auto-open"), copyAll: el("copy-all"),
     zoom: el("zoom"), undo: el("undo"), redo: el("redo"),
+    aiEnhance: el("ai-enhance"),
   };
 
   // Lives on the sliders for the UI's sake, but it is a control over the
@@ -900,6 +901,48 @@
   ui.autoOpen.addEventListener("change", () => { state.autoOnOpen = ui.autoOpen.checked; });
   ui.autoCrop.addEventListener("click", () => runAuto(true, false));
   ui.clearCrop.addEventListener("click", () => setAspect(""));
+
+  /* ---------------- AI enhance (generative, opt-in) ---------------- */
+
+  /* Shown only when the model is installed. It is deliberately a different
+     thing from Auto adjust, and it says so before it runs: it alters the
+     photo's content and writes a NEW file, leaving the original untouched. */
+  async function aiEnhance() {
+    if (!state.current || ui.aiEnhance.disabled) return;
+    const go = await window.ask(
+      "AI enhance (generative)",
+      "This runs a generative model that INVENTS detail to restore the photo - "
+      + "it is not the same as Auto adjust, which only measures and moves "
+      + "sliders. It writes a NEW enhanced file and never changes your "
+      + "original. It runs on the CPU and can take several seconds.",
+      ["Enhance", "Cancel"]);
+    if (go !== "Enhance") return;
+
+    const name = state.current;
+    ui.aiEnhance.disabled = true;
+    const was = ui.aiEnhance.textContent;
+    ui.aiEnhance.textContent = "Enhancing\u2026";
+    try {
+      const res = await fetch(`/api/enhance/${encodeURIComponent(name)}?scale=2`,
+                              { method: "POST", headers: { "Sec-Fetch-Site": "same-origin" } });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "enhance failed");
+      toast(`AI-enhanced ${name} \u2192 ${data.out} (${data.width}\u00d7${data.height}, `
+            + `${(data.elapsed_ms / 1000).toFixed(1)}s). Original untouched.`);
+    } catch (err) {
+      toast(`AI enhance failed: ${err.message}`);
+    } finally {
+      ui.aiEnhance.disabled = false;
+      ui.aiEnhance.textContent = was;
+    }
+  }
+
+  ui.aiEnhance.addEventListener("click", aiEnhance);
+  // Reveal the button only where enhancement can actually run.
+  fetch("/api/enhance/status")
+    .then((r) => r.json())
+    .then((d) => { if (d.available) ui.aiEnhance.classList.remove("hidden"); })
+    .catch(() => {});
 
   buildSliders();
   Promise.all([loadFilms(), loadRecipes()]).catch(() => {});

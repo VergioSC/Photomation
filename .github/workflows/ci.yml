@@ -44,7 +44,7 @@ jobs:
             python -c "import $module" || exit 1
           done
           # The ML package (needs requirements-ml.txt, installed above).
-          for module in ml.scorer ml.onnx_backend ml.download_models ml.subject_sharpness; do
+          for module in ml.scorer ml.onnx_backend ml.download_models ml.subject_sharpness ml.enhance; do
             python -c "import $module" || exit 1
           done
 

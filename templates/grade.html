@@ -15,6 +15,11 @@
         <button class="btn btn-secondary btn-small" id="undo" disabled title="Undo (Cmd/Ctrl+Z)">Undo</button>
         <button class="btn btn-secondary btn-small" id="redo" disabled title="Redo (Cmd/Ctrl+Shift+Z)">Redo</button>
         <button class="btn btn-secondary btn-small" id="auto">Auto adjust</button>
+        <!-- Generative AI restoration. Deliberately labelled apart from Auto
+             adjust: that one MEASURES the photo and moves sliders; this one
+             INVENTS detail. Hidden unless the model is installed. -->
+        <button class="btn btn-secondary btn-small hidden" id="ai-enhance"
+                title="Generative AI restoration - alters content, writes a new file. Different from Auto adjust, which only measures.">AI enhance ✦</button>
         <button class="btn btn-secondary btn-small" id="copy-all">Copy to all</button>
         <button class="btn btn-secondary btn-small" id="bin-photo"
                 title="Move this photo out of the keepers">Bin this one</button>
