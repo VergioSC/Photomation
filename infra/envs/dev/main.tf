@@ -13,7 +13,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 5.0"
+      version = "~> 5.80"
     }
   }
 
@@ -40,6 +40,8 @@ provider "aws" {
   }
 }
 
+data "aws_caller_identity" "current" {}
+
 # The cost safety net. Apply this first:  terraform apply -target=module.budget
 module "budget" {
   source                = "../../modules/budget"
@@ -47,4 +49,36 @@ module "budget" {
   monthly_limit_usd     = var.monthly_budget_usd
   alert_emails          = var.budget_alert_emails
   filter_by_project_tag = var.budget_filter_by_project_tag
+}
+
+# ---- Data plane: network, storage, queue, database ----
+
+module "network" {
+  source   = "../../modules/network"
+  name     = var.name
+  vpc_cidr = var.vpc_cidr
+  az_count = var.az_count
+}
+
+module "storage" {
+  source          = "../../modules/storage"
+  bucket_name     = var.uploads_bucket_name
+  retention_days  = var.upload_retention_days
+  allowed_origins = var.upload_allowed_origins
+}
+
+# S3 -> SQS: the queue module also wires the bucket notification, so it needs
+# the bucket's name and ARN from the storage module.
+module "queue" {
+  source             = "../../modules/queue"
+  name               = var.name
+  source_bucket_name = module.storage.bucket_name
+  source_bucket_arn  = module.storage.bucket_arn
+  uploads_prefix     = module.storage.uploads_prefix
+  account_id         = data.aws_caller_identity.current.account_id
+}
+
+module "database" {
+  source = "../../modules/database"
+  name   = var.name
 }
