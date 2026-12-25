@@ -1,0 +1,26 @@
+# Copy to terraform.tfvars and edit. terraform.tfvars is gitignored (it holds
+# your email and would otherwise be committed).
+
+region             = "ap-southeast-1"
+monthly_budget_usd = 20
+
+# Where budget warnings are sent. Each address gets a one-time AWS confirmation
+# email it must accept before alerts arrive.
+budget_alert_emails = ["vergiosc08@gmail.com"]
+
+# Leave false until you activate the "project" cost allocation tag in the AWS
+# Billing console; then flip to true to track only this project's spend.
+budget_filter_by_project_tag = false
+
+# ---- Data plane ----
+name     = "photomation-fyp"
+vpc_cidr = "10.20.0.0/16"
+az_count = 2
+
+# S3 bucket names are GLOBALLY unique; pick something nobody else has.
+uploads_bucket_name   = "photomation-fyp-uploads-CHANGEME"
+upload_retention_days = 7
+
+# The web app's origin(s), for presigned-upload CORS. Add your deployed URL
+# here once the web tier exists; localhost is for local testing.
+upload_allowed_origins = ["http://localhost:5000"]

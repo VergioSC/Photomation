@@ -1,0 +1,49 @@
+# Run the whole pipeline offline, against LocalStack.
+#
+# LocalStack emulates S3, SQS and DynamoDB on your machine, so you can upload
+# photos and watch them get scored WITHOUT any real AWS account or cost. This
+# is the full end-to-end rehearsal; the committed tests (tests/test_cloud_worker.py)
+# use moto in-process for the same logic and run in CI with no Docker.
+#
+# Usage (needs Docker):
+#   cd cloud
+#   docker compose up -d localstack
+#   ./localstack_setup.sh          # create the bucket, queues and tables
+#   docker compose up worker       # start a worker polling the queue
+#   # in another shell, upload a photo to the bucket under uploads/<batch>/...
+#   # and watch the worker log score it.
+#
+# Nothing here talks to real AWS: the endpoint is forced to LocalStack and the
+# credentials are the throwaway "test/test" LocalStack accepts.
+
+services:
+  localstack:
+    image: localstack/localstack:3
+    ports:
+      - "4566:4566" # the single edge port for all services
+    environment:
+      - SERVICES=s3,sqs,dynamodb
+      - DEBUG=0
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  worker:
+    build:
+      context: ..
+      dockerfile: cloud/worker/Dockerfile
+    depends_on:
+      localstack:
+        condition: service_healthy
+    environment:
+      # Point boto3 at LocalStack instead of AWS.
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_DEFAULT_REGION=ap-southeast-1
+      - PHOTOMATION_QUEUE_URL=http://localstack:4566/000000000000/photomation-fyp-work
+      - PHOTOMATION_SCORES_TABLE=photomation-fyp-scores
+      - PHOTOMATION_BATCHES_TABLE=photomation-fyp-batches
+      - PHOTOMATION_UPLOADS_PREFIX=uploads/

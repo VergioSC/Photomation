@@ -1,0 +1,10 @@
+# Test-only tooling. Not installed in the container image - these are for
+# running the test suite, not for serving the app.
+#
+# Install with:  .venv/bin/pip install -r requirements-dev.txt
+#
+# moto is an in-process mock of AWS (S3, SQS, DynamoDB), so the cloud worker
+# and aggregator integration tests (tests/test_cloud_worker.py) run the real
+# pipeline logic end to end with no Docker and no real AWS. Needs boto3, which
+# is pinned in requirements-aws.txt.
+moto[s3,sqs,dynamodb]==5.2.7
