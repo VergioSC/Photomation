@@ -30,6 +30,9 @@ jobs:
           # model (no weights downloaded), so CI exercises the real inference
           # path on Python 3.14 rather than skipping it.
           pip install -r requirements-ml.txt
+          # Test-only tooling: moto mocks AWS in-process for the cloud worker
+          # integration tests, so they run with no Docker and no real AWS.
+          pip install -r requirements-dev.txt
 
       - name: Run the tests
         run: python tests/run_all.py
@@ -45,6 +48,10 @@ jobs:
           done
           # The ML package (needs requirements-ml.txt, installed above).
           for module in ml.scorer ml.onnx_backend ml.download_models ml.subject_sharpness ml.enhance; do
+            python -c "import $module" || exit 1
+          done
+          # The cloud worker and aggregator (need requirements-aws.txt, above).
+          for module in cloud.worker.handler cloud.worker.events cloud.worker.sqs_poller cloud.worker.lambda_handler cloud.aggregator.handler; do
             python -c "import $module" || exit 1
           done
 
