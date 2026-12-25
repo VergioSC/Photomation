@@ -48,6 +48,28 @@ jobs:
             python -c "import $module" || exit 1
           done
 
+  terraform:
+    # Infrastructure is code too: it must be formatted and valid before merge.
+    # No credentials and no apply - fmt and validate are offline checks.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Format check
+        run: terraform fmt -recursive -check infra/
+
+      - name: Validate every stack
+        run: |
+          for dir in infra/bootstrap infra/envs/dev; do
+            echo "== validating $dir =="
+            terraform -chdir="$dir" init -backend=false -input=false >/dev/null
+            terraform -chdir="$dir" validate
+          done
+
   image:
     runs-on: ubuntu-latest
     steps:

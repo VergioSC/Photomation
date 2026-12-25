@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars and edit. terraform.tfvars is gitignored.
+#
+# S3 bucket names are GLOBALLY unique across all of AWS, so this must be a name
+# nobody else has taken. A good pattern: photomation-fyp-tfstate-<initials>.
+
+region            = "ap-southeast-1"
+state_bucket_name = "photomation-fyp-tfstate-CHANGEME"
+lock_table_name   = "photomation-fyp-tf-locks"
